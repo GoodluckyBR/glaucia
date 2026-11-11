@@ -1,0 +1,18 @@
+# Quiz "Descubra seu perfil de empreendedora" — Gláucia Almeida Abreu
+
+Página estática (HTML + CSS + JS puro). Sem servidor, sem banco, sem build.
+
+**Abrir/testar:** `python -m http.server 3000` dentro desta pasta → http://localhost:3000
+**Publicar:** subir a pasta inteira em qualquer hospedagem estática (Vercel, Netlify, Hostinger…).
+
+## Arquivos
+- `config.js` — **único arquivo para editar**: WhatsApp, fotos, vídeo, bio, custos, e-mail de privacidade, endpoint de leads.
+- `data.js` — 12 perguntas, alternativas e pesos.
+- `app.js` — pontuação, perfis, textos do resultado, FAQ, telas.
+- `style.css`, `icons.js`, `index.html`.
+
+## Pendente (preencher em `config.js`)
+- `whatsappNumber` (sem ele o botão aparece desativado) · `photos` · `welcomeVideo` (+ legenda .vtt, na pasta `media/`)
+- `entryCost` (só com valor confirmado) · `privacyEmail` · `retentionMonths` · revisar `bio`
+- `leadEndpoint` (opcional): vazio = só pergunta o primeiro nome e nada sai do aparelho. Com um endpoint (Formspree, Google Apps Script, webhook Make/Zapier), aparece o formulário completo com consentimento e os dados vão por POST JSON.
+- Eventos (`mk_quiz_started`, `mk_question_answered`, `mk_quiz_completed`, `mk_lead_captured`, `mk_whatsapp_click`) vão para o `dataLayer` (GTM/Pixel/GA4); sem GTM instalado, não vão a lugar nenhum.
