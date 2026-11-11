@@ -277,3 +277,6 @@ body[data-step='hero'] .stage { max-width: 1080px; padding-top: 22px; }
 @media (min-width: 700px) { .stage--wide .grid2 { grid-template-columns: 1fr 1fr; } }
 noscript p { padding: 80px 24px; text-align: center; }
 .topbar { position: sticky; z-index: 5; }
+
+/* botões empilhados na tela de conclusão */
+.card--center .btn + .btn{margin-top:12px}

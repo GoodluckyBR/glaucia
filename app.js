@@ -124,7 +124,7 @@
   function stageIntro(stage, a) {
     if (stage === 2) {
       var parts = [a.q1 && 'Você ' + SITUATION[a.q1], a.q3 && 'pode dedicar ' + TIME[a.q3]].filter(Boolean).join(' e ');
-      return ['Agora, o que pode dificultar o começo', (parts ? parts + '. ' : '') + 'Vamos olhar para o que costuma pesar na hora de começar — sem julgamento.'];
+      return ['Agora vamos ver o que pode dificultar o começo', (parts ? parts + '. ' : '') + 'Vamos olhar para o que costuma pesar na hora de começar — sem julgamento.'];
     }
     if (stage === 3) {
       var exp = a.q2 === 'A' ? 'Quem começa do zero também tem espaço para aprender.' : a.q2 === 'B' ? 'Sua vivência informal com vendas já conta.' : 'Sua experiência com vendas é um ponto de partida importante.';
@@ -142,11 +142,10 @@
     return '';
   }
 
-  function whatsappUrl(name, profileName, goal) {
+  function whatsappUrl(name) {
     if (!C.whatsappNumber) return '';
-    /* Só nome, perfil e objetivo genérico. Nunca telefone, e-mail ou respostas sensíveis. */
-    var t = 'Olá, Gláucia! Meu nome é ' + name + '. Acabei de fazer o teste e meu perfil foi ' + profileName +
-      '. Meu principal objetivo é ' + goal + '. Gostaria de entender melhor como funciona a oportunidade Mary Kay.';
+    /* Só o nome vai na mensagem (modelo em config.js). Nunca telefone, e-mail ou respostas. */
+    var t = (C.whatsappMessage || 'Olá, Gláucia! Meu nome é {nome}, acabei de responder ao quiz e gostaria de saber mais sobre a oportunidade de me tornar uma consultora Mary Kay! 💖').replace(/\{nome\}/g, name || 'uma interessada');
     return 'https://wa.me/' + String(C.whatsappNumber).replace(/\D/g, '') + '?text=' + encodeURIComponent(t);
   }
 
@@ -166,7 +165,7 @@
   ];
 
   /* ───────────────────────── 4. ESTADO (progresso salvo no navegador) ───────────────────────── */
-  var STEPS = ['hero', 'q1', 'q2', 'q3', 'q4', 'intro2', 'q5', 'q6', 'msg6', 'q7', 'q8', 'q9', 'intro4', 'q10', 'q11', 'q12', 'ready', 'lead', 'result'];
+  var STEPS = ['hero', 'q1', 'name', 'q2', 'q3', 'q4', 'intro2', 'q5', 'q6', 'msg6', 'q7', 'q8', 'q9', 'intro4', 'q10', 'q11', 'q12', 'ready', 'lead', 'result'];
   var $ = function (s) { return document.querySelector(s); };
   var main = $('#main'), top = $('#top');
 
@@ -261,6 +260,19 @@
       }).join('') + '</div><p class="reaction" id="reaction" role="status" aria-live="polite"></p></section>';
   }
 
+  /* Personalização: "Ana, agora o que…" (só se o nome já foi informado). */
+  function withName(t) { return S.name ? S.name + ', ' + t.charAt(0).toLowerCase() + t.slice(1) : t; }
+
+  function viewName() {
+    return '<section class="card card--lead" aria-labelledby="h1"><span class="badge">' + icon('heart', 26) + '</span>' +
+      '<h1 id="h1" class="lead-title" tabindex="-1">Como podemos te chamar? 💖</h1>' +
+      '<p class="int-text">Assim deixamos o seu resultado com a sua cara.</p>' +
+      '<form class="form" id="name-form" novalidate><div class="field" id="w-name"><label for="f-name">Primeiro nome</label>' +
+      '<input id="f-name" name="name" autocomplete="given-name" maxlength="40" value="' + esc(S.name) + '"><p class="err" id="e-name" role="alert" hidden></p></div>' +
+      '<button type="submit" class="btn btn--primary btn--xl">Continuar ' + icon('arrow', 20) + '</button>' +
+      '<p class="support">Só o primeiro nome. Ele fica no seu aparelho. <a href="#privacidade" data-a="privacy">Privacidade</a></p></form></section>';
+  }
+
   function viewInterlude(ic, title, text, extra) {
     return '<section class="card card--center" aria-labelledby="h1"><span class="badge">' + icon(ic, 26) + '</span>' +
       '<h1 id="h1" class="int-title" tabindex="-1">' + esc(title) + '</h1><p class="int-text">' + esc(text) + '</p>' +
@@ -269,15 +281,16 @@
   }
 
   function viewReady() {
-    var v = C.welcomeVideo;
+    var v = C.welcomeVideo, waUrl = whatsappUrl(S.name);
     var media = v.src
       ? '<video controls playsinline preload="none"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.src) + '">' + (v.captions ? '<track kind="captions" srclang="pt-BR" label="Português" src="' + esc(v.captions) + '" default>' : '') + '</video>'
       : '<div class="video__ph">' + photo(C.photos.presentation, 'Foto de ' + C.consultantName, 'portrait--sm') + '<p><strong>Um recado da Gláucia</strong><br>Vídeo de boas-vindas em breve.</p></div>';
     return '<section class="card card--center" aria-labelledby="h1"><span class="badge">' + icon('sparkles', 26) + '</span>' +
-      '<h1 id="h1" class="int-title" tabindex="-1">Seu perfil está pronto!</h1>' +
+      '<h1 id="h1" class="int-title" tabindex="-1">' + esc(withName('Seu perfil está pronto!')) + '</h1>' +
       '<p class="int-text">Agora você vai entender quais são seus pontos fortes e o que considerar antes de começar.</p>' +
       '<div class="video" aria-label="Vídeo de boas-vindas da Gláucia (opcional)">' + media + '<p class="video__note">Vídeo opcional · você pode continuar sem assistir.</p></div>' +
-      '<button type="button" class="btn btn--primary btn--xl" data-a="next">VER MEU RESULTADO ' + icon('arrow', 20) + '</button></section>';
+      (waUrl ? '<a class="btn btn--wa btn--xl" href="' + esc(waUrl) + '" target="_blank" rel="noopener noreferrer" data-a="wa">' + icon('wa', 20) + ' QUERO CONHECER MINHA OPORTUNIDADE 💖</a>' : '') +
+      '<button type="button" class="btn ' + (waUrl ? 'btn--ghost' : 'btn--primary btn--xl') + '" data-a="finish">' + (waUrl ? 'Ver meu resultado completo' : 'VER MEU RESULTADO') + ' ' + icon('arrow', 18) + '</button></section>';
   }
 
   var UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -308,7 +321,7 @@
     var a = S.answers, sc = computeScore(a), pr = PROFILES[sc.profile], name = S.name || '';
     var st = pickStrengths(a), ch = pickChallenge(a), goal = goalFor(a);
     var q3 = Q[2].options.filter(function (o) { return o.letter === a.q3; })[0];
-    var url = whatsappUrl(name, PROFILE_NAME[sc.profile], goal);
+    var url = whatsappUrl(name);
     var time = q3 ? q3.text.replace(/\.$/, '').toLowerCase() : '';
     return '<div class="result">' +
       '<section class="result__hero" aria-labelledby="h1">' + ART.lip.replace('art--lip', 'art--lip art--result') +
@@ -323,9 +336,9 @@
       '<section class="tile tile--wide tile--info" aria-labelledby="r-real"><h2 id="r-real">Conheça as condições reais antes de decidir</h2><p>Antes de qualquer decisão, peça informações por escrito sobre: <strong>valor do investimento inicial</strong>, custos recorrentes, regras de pedidos, como funciona a venda e quanto tempo costuma ser necessário. Não existe renda garantida — o resultado depende das suas vendas, dos custos e da sua dedicação.</p></section>' +
       '<section class="cta" aria-labelledby="cta-t">' + photo(C.photos.result, 'Foto de ' + C.consultantName, 'portrait--sm') +
       '<h2 id="cta-t">Quer conversar com a Gláucia?</h2><p class="cta__bio"><strong>' + esc(C.consultantName) + '</strong> · ' + esc(C.role) + '<br>' + esc(C.bio) + '</p>' +
-      (url ? '<a class="btn btn--wa btn--xl" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-a="wa">' + icon('wa', 20) + ' CONVERSAR COM A GLÁUCIA NO WHATSAPP</a>'
+      (url ? '<a class="btn btn--wa btn--xl" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-a="wa">' + icon('wa', 20) + ' QUERO CONHECER MINHA OPORTUNIDADE 💖</a>'
            : '<button class="btn btn--wa btn--xl" type="button" disabled aria-disabled="true">' + icon('wa', 20) + ' WhatsApp em configuração</button>') +
-      '<p class="support">A mensagem já vai pronta com seu nome, perfil e objetivo. Seu telefone e e-mail não vão no link.</p>' +
+      '<p class="support">A mensagem já vai pronta com o seu nome. Seu telefone e e-mail não vão no link.</p>' +
       '<a class="btn btn--ghost" href="#faq" data-a="faq">Quero entender melhor antes de conversar.</a></section>' +
       '<section class="faq" id="faq" aria-labelledby="faq-t"><h2 id="faq-t">Perguntas frequentes</h2><p class="faq__lead">Respostas diretas para você decidir com calma e com todas as informações.</p><div class="faq__list">' +
       FAQ.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('') + '</div></section>' +
@@ -337,9 +350,10 @@
     document.body.dataset.step = step;
     if (q) html = viewQuestion(q);
     else if (step === 'hero') html = viewHero();
-    else if (step === 'intro2') { var i2 = stageIntro(2, S.answers); html = viewInterlude('compass', i2[0], i2[1]); }
-    else if (step === 'intro4') { var i4 = stageIntro(4, S.answers); html = viewInterlude('target', i4[0], i4[1]); }
-    else if (step === 'msg6') html = viewInterlude('heart', 'Um instante', AFTER_Q6, stageIntro(3, S.answers)[1]);
+    else if (step === 'name') html = viewName();
+    else if (step === 'intro2') { var i2 = stageIntro(2, S.answers); html = viewInterlude('compass', withName(i2[0]), i2[1]); }
+    else if (step === 'intro4') { var i4 = stageIntro(4, S.answers); html = viewInterlude('target', withName(i4[0]), i4[1]); }
+    else if (step === 'msg6') html = viewInterlude('heart', withName('Um instante'), AFTER_Q6, stageIntro(3, S.answers)[1]);
     else if (step === 'ready') html = viewReady();
     else if (step === 'lead') html = viewLead();
     else html = viewResult();
@@ -379,6 +393,22 @@
     var bar = top.querySelector('.progress i'); if (bar) bar.style.width = (answeredCount() / TOTAL * 100) + '%';
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     timer = setTimeout(next, reduce ? 350 : 900);
+  }
+
+  /* ── Nome (tela após a pergunta 1) ── */
+  function submitName(ev) {
+    ev.preventDefault();
+    var name = $('#f-name').value.trim().replace(/\s+/g, ' ');
+    setErr('name', '');
+    if (!NAME_RE.test(name)) { setErr('name', 'Informe seu primeiro nome.'); $('#f-name').focus(); return; }
+    S.name = name; save(); next();
+  }
+  /* Fim do quiz: com formulário completo vai para o cadastro; sem endpoint (só nome), vai direto ao resultado. */
+  function finishQuiz() {
+    if (C.leadEndpoint) return next();
+    S.done = true; save();
+    track('lead_captured', { profile: PROFILE_NAME[computeScore(S.answers).profile], mode: 'name_only' });
+    go('result');
   }
 
   /* ── Lead ── */
@@ -457,6 +487,7 @@
     else if (a === 'start') { if (!S.startedTracked) { S.startedTracked = true; save(); track('quiz_started'); } go('q1'); }
     else if (a === 'resume') go(S.resume && STEPS.indexOf(S.resume) > 0 ? S.resume : (complete() ? 'ready' : 'q' + (answeredCount() + 1)));
     else if (a === 'next') next();
+    else if (a === 'finish') finishQuiz();
     else if (a === 'back') back();
     else if (a === 'restart') restart();
     else if (a === 'result') go('result');
@@ -464,7 +495,7 @@
     else if (a === 'faq') { e.preventDefault(); var f = $('#faq'); if (f) { f.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); var s = f.querySelector('summary'); if (s) s.focus({ preventScroll: true }); } }
     else if (a === 'wa') track('whatsapp_click', { profile: PROFILE_NAME[computeScore(S.answers).profile] });
   });
-  document.addEventListener('submit', function (e) { if (e.target.id === 'lead-form') submitLead(e); });
+  document.addEventListener('submit', function (e) { if (e.target.id === 'lead-form') submitLead(e); else if (e.target.id === 'name-form') submitName(e); });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'f-wa') e.target.value = maskWa(e.target.value);
     var m = /^f-(\w+)$/.exec(e.target.id || ''); if (m) setErr(m[1] === 'mkt' ? 'form' : m[1], '');

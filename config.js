@@ -7,8 +7,10 @@ window.QUIZ_CONFIG = {
   consultantFirstName: 'Gláucia',
   role: 'Consultora de Beleza Independente Mary Kay',
 
-  /* WhatsApp da Gláucia: só dígitos, com DDI + DDD. Ex.: '5511999999999'  ← PENDENTE */
-  whatsappNumber: '',
+  /* WhatsApp da Gláucia: só dígitos, com DDI + DDD. Para trocar o número, edite só esta linha. */
+  whatsappNumber: '5538991515022', // +55 38 99151-5022
+  /* Mensagem pré-preenchida. {nome} é trocado pelo nome digitado no quiz. */
+  whatsappMessage: 'Olá, Gláucia! Meu nome é {nome}, acabei de responder ao quiz e gostaria de saber mais sobre a oportunidade de me tornar uma consultora Mary Kay! 💖',
 
   /* Fotos reais (colocar os arquivos na pasta /media e informar o caminho). Vazio = moldura com "G". */
   photos: {
