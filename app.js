@@ -281,8 +281,10 @@
   }
 
   function viewReady() {
-    var v = C.welcomeVideo, waUrl = whatsappUrl(S.name);
-    var media = v.src
+    var v = C.welcomeVideo, vsl = C.vsl || {}, waUrl = whatsappUrl(S.name);
+    var media = vsl.playerId
+      ? '<vturb-smartplayer id="' + esc(vsl.playerId) + '" style="display: block; margin: 0 auto; width: 100%; max-width: 400px;"><div class="vturb-player-placeholder" style="position: relative; width: 100%; padding: 177.77777777777777% 0 0; z-index: 0; background-color: black;"></div></vturb-smartplayer>'
+      : v.src
       ? '<video controls playsinline preload="none"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.src) + '">' + (v.captions ? '<track kind="captions" srclang="pt-BR" label="Português" src="' + esc(v.captions) + '" default>' : '') + '</video>'
       : '<div class="video__ph">' + photo(C.photos.presentation, 'Foto de ' + C.consultantName, 'portrait--sm') + '<p><strong>Um recado da Gláucia</strong><br>Vídeo de boas-vindas em breve.</p></div>';
     return '<section class="card card--center" aria-labelledby="h1"><span class="badge">' + icon('sparkles', 26) + '</span>' +
@@ -293,7 +295,20 @@
       '<button type="button" class="btn ' + (waUrl ? 'btn--ghost' : 'btn--primary btn--xl') + '" data-a="finish">' + (waUrl ? 'Ver meu resultado completo' : 'VER MEU RESULTADO') + ' ' + icon('arrow', 18) + '</button></section>';
   }
 
-  var UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+  /* Script do player VTurb: carregado uma única vez, já com o elemento na página.
+     O player não se remonta num elemento novo, então o mesmo elemento é reaproveitado ao voltar à tela. */
+  var vslNode = null;
+  function loadVsl() {
+    var el = main.querySelector('vturb-smartplayer');
+    if (el && vslNode) el.replaceWith(vslNode); else if (el) vslNode = el;
+    var src = C.vsl && C.vsl.playerId && C.vsl.script;
+    if (!src || document.querySelector('script[data-vsl]')) return;
+    var s = document.createElement('script');
+    s.src = src; s.async = true; s.setAttribute('data-vsl', '');
+    document.head.appendChild(s);
+  }
+
+  var UFS ='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
   function viewLead() {
     var sc = computeScore(S.answers), pr = PROFILES[sc.profile], full = !!C.leadEndpoint;
     var summary = '<div class="summary" aria-label="Resumo do seu resultado"><p class="eyebrow">Seu perfil é</p><p class="summary__name">' + esc(PROFILE_NAME[sc.profile]) + '</p>' +
@@ -362,6 +377,7 @@
     if (!top.hidden) top.innerHTML = topbar(q);
     main.className = 'stage stage--' + dir + (step === 'result' ? ' stage--wide' : '');
     main.innerHTML = html;
+    if (step === 'ready') loadVsl();
     main.style.animation = 'none'; void main.offsetWidth; main.style.animation = '';
     window.scrollTo(0, 0);
     var h = main.querySelector('[tabindex="-1"]'); if (h) h.focus({ preventScroll: true });
@@ -472,6 +488,7 @@
       '<h3>Responsável</h3><p><strong>' + esc(C.consultantName) + ', ' + esc(C.role) + '</strong>. Atuo como consultora independente; este quiz não é operado pela Mary Kay.' + (em ? ' Contato: <a href="mailto:' + esc(em) + '">' + esc(em) + '</a>.' : ' O contato é informado na conversa pelo WhatsApp.') + '</p>' +
       '<h3>O que é tratado e para quê</h3><ul><li>Suas respostas ficam <strong>apenas no seu aparelho</strong> (para retomar o quiz e montar o resultado).</li>' +
       (C.leadEndpoint ? '<li>Se você preencher o formulário: nome, WhatsApp, cidade/UF e e-mail (opcional), usados para entrar em contato sobre o resultado — base legal: seu consentimento (caixa de autorização). Novidades só com a caixa opcional, separada.</li>' : '<li>O primeiro nome informado fica só no seu aparelho e vai na mensagem de WhatsApp que você decidir enviar. Nada é enviado a servidor por este quiz.</li>') +
+      (C.vsl && C.vsl.playerId ? '<li>O vídeo é exibido por um player de terceiros (VTurb/ConverteAI), que pode receber dados técnicos de acesso, como endereço IP e informações do navegador, além de dados de reprodução. Seu nome e suas respostas não são enviados a ele pelo quiz.</li>' : '') +
       '<li>Métricas anônimas (ex.: pergunta respondida) podem ser medidas por ferramentas de análise, sem nome, telefone ou e-mail.</li></ul>' +
       '<h3>Compartilhamento</h3><p>Não vendemos dados. Ao clicar no botão do WhatsApp você conversa com a Gláucia nesse aplicativo, sujeito aos termos dele. O telefone e o e-mail não vão no link.</p>' +
       '<h3>Guarda</h3><p>' + (C.leadEndpoint ? 'Dados do formulário: até ' + C.retentionMonths + ' meses ou até você pedir a exclusão. ' : '') + 'Os dados do aparelho ficam até 14 dias ou até você tocar em “Recomeçar”.</p>' +

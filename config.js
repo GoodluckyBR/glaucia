@@ -19,7 +19,14 @@ window.QUIZ_CONFIG = {
     result: ''         // ex.: 'media/glaucia-resultado.jpg'
   },
 
-  /* Vídeo de boas-vindas (45–90 s), opcional. Vazio = espaço reservado "em breve". */
+  /* VSL (VTurb), na tela "Seu perfil está pronto!". Para trocar o vídeo, edite o id e o script do embed.
+     Deixe playerId vazio para usar welcomeVideo (abaixo). */
+  vsl: {
+    playerId: 'vid-6b0ad209ab7734cc998b0947',
+    script: 'https://scripts.converteai.net/3ef3239d-97b7-4dbc-b1fd-e274a4fc633d/players/6b0ad209ab7734cc998b0947/v4/player.js'
+  },
+
+  /* Vídeo próprio (arquivo), usado só se vsl.playerId estiver vazio. Vazio = espaço reservado "em breve". */
   welcomeVideo: {
     src: '',           // ex.: 'media/boas-vindas.mp4'
     poster: '',
