@@ -14,7 +14,7 @@ window.QUIZ_CONFIG = {
 
   /* Fotos reais (colocar os arquivos na pasta /media e informar o caminho). Vazio = moldura com "G". */
   photos: {
-    hero: '',          // ex.: 'media/glaucia-hero.jpg'
+    hero: 'media/glaucia-hero.jpg',
     presentation: '',  // ex.: 'media/glaucia-apresentacao.jpg'
     result: ''         // ex.: 'media/glaucia-resultado.jpg'
   },
