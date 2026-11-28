@@ -8,7 +8,7 @@ window.QUIZ_CONFIG = {
   role: 'Consultora de Beleza Independente Mary Kay',
 
   /* WhatsApp da Gláucia: só dígitos, com DDI + DDD. Para trocar o número, edite só esta linha. */
-  whatsappNumber: '5538991515022', // +55 38 99151-5022
+  whatsappNumber: '5535910207795', // +55 35 91020-7795
   /* Mensagem pré-preenchida. {nome} é trocado pelo nome digitado no quiz. */
   whatsappMessage: 'Olá, Gláucia! Meu nome é {nome}, acabei de responder ao quiz e gostaria de saber mais sobre a oportunidade de me tornar uma consultora Mary Kay! 💖',
 
