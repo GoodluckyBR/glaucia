@@ -15,4 +15,5 @@ Página estática (HTML + CSS + JS puro). Sem servidor, sem banco, sem build.
 - `whatsappNumber` (sem ele o botão aparece desativado) · `photos` · `welcomeVideo` (+ legenda .vtt, na pasta `media/`)
 - `entryCost` (só com valor confirmado) · `privacyEmail` · `retentionMonths` · revisar `bio`
 - `leadEndpoint` (opcional): vazio = só pergunta o primeiro nome e nada sai do aparelho. Com um endpoint (Formspree, Google Apps Script, webhook Make/Zapier), aparece o formulário completo com consentimento e os dados vão por POST JSON.
-- Eventos (`mk_quiz_started`, `mk_question_answered`, `mk_quiz_completed`, `mk_lead_captured`, `mk_whatsapp_click`) vão para o `dataLayer` (GTM/Pixel/GA4); sem GTM instalado, não vão a lugar nenhum.
+- Eventos (`mk_quiz_started`, `mk_question_answered`, `mk_quiz_completed`, `mk_lead_captured`, `mk_whatsapp_click`) vão para o `dataLayer` (GTM/GA4); sem GTM instalado, não vão a lugar nenhum.
+- Pixel da Meta: `metaPixelId` em `config.js`. Só carrega após o aceite no aviso de cookies. Envia `PageView`, `QuizStart`, `QuizComplete` (personalizados) e `Contact` (clique no WhatsApp), sem nome, respostas ou perfil. A coleta automática (`autoConfig`) fica desligada. Não ative a correspondência avançada automática no Gerenciador de Eventos.

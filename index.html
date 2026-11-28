@@ -27,8 +27,16 @@
   <footer class="footer">
     <p><strong>Gláucia Almeida Abreu</strong> · Consultora de Beleza Independente Mary Kay.</p>
     <p>Este quiz é uma ferramenta orientativa criada pela consultora independente e não é uma avaliação oficial nem um processo seletivo da Mary Kay. Os perfis são categorias de apoio à reflexão. Não há garantia de renda: os resultados dependem de vendas, custos e dedicação. Mary Kay é marca de seus respectivos titulares; esta página não é operada nem endossada pela empresa.</p>
-    <p><a href="#privacidade" data-a="privacy">Política de Privacidade</a></p>
+    <p><a href="#privacidade" data-a="privacy">Política de Privacidade</a><span id="cookie-prefs" hidden> · <a href="#cookies" data-a="cookies">Preferências de cookies</a></span></p>
   </footer>
+
+  <div class="consent" id="consent" role="region" aria-label="Aviso de cookies" hidden>
+    <p>Podemos usar cookies do Pixel da Meta para medir nossos anúncios? O quiz funciona normalmente se você recusar. <a href="#privacidade" data-a="privacy">Saiba mais</a></p>
+    <div class="consent__btns">
+      <button type="button" data-a="consent-no">Recusar</button>
+      <button type="button" data-a="consent-yes">Aceitar</button>
+    </div>
+  </div>
 
   <dialog class="sheet" id="privacy" aria-labelledby="privacy-t">
     <div class="sheet__in">

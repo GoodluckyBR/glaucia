@@ -205,6 +205,54 @@
     for (var k2 in (data || {})) p[k2] = data[k2];
     (window.dataLayer = window.dataLayer || []).push(p);
     try { window.dispatchEvent(new CustomEvent('mk:quiz', { detail: p })); } catch (e) { /* noop */ }
+    pixelEvent(event);
+  }
+
+  /* ── Pixel da Meta (só com consentimento) ──
+     À Meta vai apenas o nome do evento: nunca nome, respostas ou perfil. */
+  var PIXEL_ID = String(C.metaPixelId || '').replace(/\D/g, ''), CONSENT_KEY = 'mk_consent_v1';
+  var PIXEL_EVENTS = { quiz_started: ['trackCustom', 'QuizStart'], quiz_completed: ['trackCustom', 'QuizComplete'], whatsapp_click: ['track', 'Contact'] };
+  var consent = '';
+  try { consent = localStorage.getItem(CONSENT_KEY) || ''; } catch (e) { /* modo privado */ }
+
+  function pixelEvent(event) {
+    var m = PIXEL_EVENTS[event];
+    if (m && consent === 'yes' && window.fbq) window.fbq(m[0], m[1]);
+  }
+  function loadPixel() {
+    if (!PIXEL_ID) return;
+    if (window.fbq) { window.fbq('consent', 'grant'); return; }
+    /* Código base oficial do Meta Pixel */
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0;
+      t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    /* Desliga a coleta automática: sem isso o Pixel envia o texto dos botões clicados (aqui, as respostas). */
+    window.fbq('set', 'autoConfig', false, PIXEL_ID);
+    window.fbq('init', PIXEL_ID);
+    window.fbq('track', 'PageView');
+  }
+  function showConsent(show) {
+    var box = document.getElementById('consent');
+    box.hidden = !show;
+    document.body.style.paddingBottom = show ? box.offsetHeight + 'px' : '';
+  }
+  function setConsent(value) {
+    consent = value;
+    try { localStorage.setItem(CONSENT_KEY, value); } catch (e) { /* modo privado */ }
+    showConsent(false);
+    if (value === 'yes') loadPixel();
+    else if (window.fbq) {
+      window.fbq('consent', 'revoke');
+      document.cookie = '_fbp=; Max-Age=0; path=/';
+      document.cookie = '_fbp=; Max-Age=0; path=/; domain=.' + location.hostname.replace(/^www\./, '');
+    }
+  }
+  function initConsent() {
+    if (!PIXEL_ID) return;
+    document.getElementById('cookie-prefs').hidden = false;
+    if (consent === 'yes') loadPixel(); else if (consent !== 'no') showConsent(true);
   }
 
   /* ───────────────────────── 5. TELAS ───────────────────────── */
@@ -489,7 +537,7 @@
       '<h3>O que é tratado e para quê</h3><ul><li>Suas respostas ficam <strong>apenas no seu aparelho</strong> (para retomar o quiz e montar o resultado).</li>' +
       (C.leadEndpoint ? '<li>Se você preencher o formulário: nome, WhatsApp, cidade/UF e e-mail (opcional), usados para entrar em contato sobre o resultado — base legal: seu consentimento (caixa de autorização). Novidades só com a caixa opcional, separada.</li>' : '<li>O primeiro nome informado fica só no seu aparelho e vai na mensagem de WhatsApp que você decidir enviar. Nada é enviado a servidor por este quiz.</li>') +
       (C.vsl && C.vsl.playerId ? '<li>O vídeo é exibido por um player de terceiros (VTurb/ConverteAI), que pode receber dados técnicos de acesso, como endereço IP e informações do navegador, além de dados de reprodução. Seu nome e suas respostas não são enviados a ele pelo quiz.</li>' : '') +
-      '<li>Métricas anônimas (ex.: pergunta respondida) podem ser medidas por ferramentas de análise, sem nome, telefone ou e-mail.</li></ul>' +
+      (PIXEL_ID ? '<li><strong>Somente se você aceitar os cookies:</strong> usamos o Pixel da Meta (Facebook e Instagram) para medir e melhorar anúncios. A Meta recebe dados como endereço IP, informações do navegador, endereço da página, identificadores de cookies e os eventos de visita, início do quiz, conclusão do quiz e clique no WhatsApp. O quiz não envia à Meta seu nome, suas respostas nem seu perfil. A Meta pode associar esses dados à sua conta e tratá-los fora do Brasil, conforme a <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">política de privacidade dela</a>. Base legal: seu consentimento, que você pode mudar em “Preferências de cookies”, no rodapé. A escolha fica salva no seu aparelho.</li>' : '') + '</ul>' +
       '<h3>Compartilhamento</h3><p>Não vendemos dados. Ao clicar no botão do WhatsApp você conversa com a Gláucia nesse aplicativo, sujeito aos termos dele. O telefone e o e-mail não vão no link.</p>' +
       '<h3>Guarda</h3><p>' + (C.leadEndpoint ? 'Dados do formulário: até ' + C.retentionMonths + ' meses ou até você pedir a exclusão. ' : '') + 'Os dados do aparelho ficam até 14 dias ou até você tocar em “Recomeçar”.</p>' +
       '<h3>Seus direitos</h3><p>Você pode pedir confirmação, acesso, correção, eliminação, portabilidade e revogar o consentimento a qualquer momento. Para isso, ' + (em ? 'escreva para <a href="mailto:' + esc(em) + '">' + esc(em) + '</a>' : 'envie mensagem à Gláucia pelo WhatsApp') + ' informando o nome e o WhatsApp usados. Você também pode reclamar à ANPD.</p>';
@@ -509,6 +557,9 @@
     else if (a === 'restart') restart();
     else if (a === 'result') go('result');
     else if (a === 'privacy') { e.preventDefault(); openPrivacy(); }
+    else if (a === 'consent-yes') setConsent('yes');
+    else if (a === 'consent-no') setConsent('no');
+    else if (a === 'cookies') { e.preventDefault(); showConsent(true); }
     else if (a === 'faq') { e.preventDefault(); var f = $('#faq'); if (f) { f.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); var s = f.querySelector('summary'); if (s) s.focus({ preventScroll: true }); } }
     else if (a === 'wa') track('whatsapp_click', { profile: PROFILE_NAME[computeScore(S.answers).profile] });
   });
@@ -523,5 +574,6 @@
      O resultado completo só reabre se o cadastro foi concluído e o quiz está completo. */
   if (S.step === 'result' && !(S.done && complete())) S.step = 'hero';
   else if (S.step !== 'result') S.step = 'hero';
+  initConsent();
   render();
 })();

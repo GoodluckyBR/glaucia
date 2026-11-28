@@ -33,6 +33,9 @@ window.QUIZ_CONFIG = {
     captions: ''       // ex.: 'media/boas-vindas.pt-BR.vtt'
   },
 
+  /* Pixel da Meta (só o ID). Só carrega depois que a visitante aceita os cookies. Vazio = sem Pixel e sem aviso. */
+  metaPixelId: '2247808162786605',
+
   /* Apresentação pessoal curta (a Gláucia deve revisar). */
   bio: 'Sou consultora de beleza independente Mary Kay. Gosto de conversar com calma, explicar como a atividade funciona de verdade — inclusive custos e esforço — e ajudar cada mulher a decidir se faz sentido para a sua realidade.',
 
