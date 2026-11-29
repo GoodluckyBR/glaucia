@@ -4,6 +4,7 @@ Página estática (HTML + CSS + JS puro). Sem servidor, sem banco, sem build.
 
 **Abrir/testar:** `python -m http.server 3000` dentro desta pasta → http://localhost:3000
 **Publicar:** subir a pasta inteira em qualquer hospedagem estática (Vercel, Netlify, Hostinger…).
+**Cache:** a hospedagem manda o navegador guardar `.js`, `.css` e imagens por 7 dias. Ao alterar qualquer `.js` ou o `style.css`, aumente o número em `?v=` no `index.html`. Ao trocar uma foto, use um nome de arquivo novo.
 
 ## Arquivos
 - `config.js` — **único arquivo para editar**: WhatsApp, fotos, vídeo, bio, custos, e-mail de privacidade, endpoint de leads.
