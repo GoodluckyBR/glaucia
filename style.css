@@ -246,7 +246,24 @@ button { cursor: pointer; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-.int-text--extra { font-size: 15px; margin-top: -8px; padding-top: 12px; border-top: 1px solid var(--line); }
+/* avisos do rodapé só na página inicial; nas demais ficam apenas os links de privacidade e cookies */
+body:not([data-step='hero']) .footer p:not(:last-child) { display: none; }
+
+/* tela do vídeo: botões liberados após o atraso */
+.card--ready { padding: 22px 16px 20px; }
+.card--ready .video { margin: 4px 0 0; }
+.ready-cta { width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 18px; animation: in 0.45s both; }
+.ready-cta[hidden] { display: none; }
+
+/* resultado: rosto da expert no topo */
+.result__hero { text-align: center; }
+.result__hero .result__title { padding-right: 0; }
+.result__desc { margin-left: auto; margin-right: auto; }
+.result__hero .btn { max-width: 460px; margin-top: 6px; }
+.expert { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; }
+.expert p { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+.expert strong { display: block; font-size: 15px; color: var(--ink); font-weight: 600; }
+.portrait--expert { width: 150px; height: 150px; border-radius: 50%; padding: 5px; background: #fff; border: 2px solid var(--pink-soft); box-shadow: var(--shadow); }
 
 @media (max-width: 879px) {
   .hero__caption { display: none; }

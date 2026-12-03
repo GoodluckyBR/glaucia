@@ -16,14 +16,15 @@ window.QUIZ_CONFIG = {
   photos: {
     hero: 'media/glaucia-hero.jpg',
     presentation: '',  // ex.: 'media/glaucia-apresentacao.jpg'
-    result: ''         // ex.: 'media/glaucia-resultado.jpg'
+    result: 'media/glaucia-rosto.jpg' // recorte quadrado do rosto (topo da página de resultado)
   },
 
   /* VSL (VTurb), na tela "Seu perfil está pronto!". Para trocar o vídeo, edite o id e o script do embed.
      Deixe playerId vazio para usar welcomeVideo (abaixo). */
   vsl: {
     playerId: 'vid-6b0ad209ab7734cc998b0947',
-    script: 'https://scripts.converteai.net/3ef3239d-97b7-4dbc-b1fd-e274a4fc633d/players/6b0ad209ab7734cc998b0947/v4/player.js'
+    script: 'https://scripts.converteai.net/3ef3239d-97b7-4dbc-b1fd-e274a4fc633d/players/6b0ad209ab7734cc998b0947/v4/player.js',
+    buttonDelaySeconds: 30 // segundos na tela do vídeo até os botões aparecerem (0 = na hora)
   },
 
   /* Vídeo próprio (arquivo), usado só se vsl.playerId estiver vazio. Vazio = espaço reservado "em breve". */
@@ -36,8 +37,8 @@ window.QUIZ_CONFIG = {
   /* Pixel da Meta (só o ID). Só carrega depois que a visitante aceita os cookies. Vazio = sem Pixel e sem aviso. */
   metaPixelId: '2247808162786605',
 
-  /* Apresentação pessoal curta (a Gláucia deve revisar). */
-  bio: 'Sou consultora de beleza independente Mary Kay. Gosto de conversar com calma, explicar como a atividade funciona de verdade — inclusive custos e esforço — e ajudar cada mulher a decidir se faz sentido para a sua realidade.',
+  /* Apresentação pessoal curta, na página de resultado (a Gláucia deve revisar). */
+  bio: 'Eu explico com calma como a atividade funciona e ajudo você a decidir se ela combina com a sua realidade.',
 
   /* Custos e condições — preencher SOMENTE com valor confirmado pela Gláucia/material oficial vigente.
      Vazio = o FAQ diz que o valor atualizado é informado na conversa. */

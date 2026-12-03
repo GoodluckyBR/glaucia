@@ -54,23 +54,23 @@
   var PROFILES = {
     p: {
       short: 'Você demonstra interesse, disponibilidade e vontade de conhecer a oportunidade de perto.',
-      description: 'Suas respostas mostram interesse real, tempo para se dedicar e disposição para conhecer a oportunidade. Isso não é garantia de resultado — mas indica que uma conversa objetiva sobre como a atividade funciona pode fazer sentido para você agora.',
-      recommendation: 'Reserve um momento para conversar com a Gláucia, leve suas dúvidas por escrito (custos, rotina, forma de vender, prazos) e compare com o que você tem de tempo e de metas. Só decida depois de conhecer todas as condições.'
+      description: 'Suas respostas mostram interesse, tempo para se dedicar e disposição para conhecer a oportunidade. Uma conversa objetiva sobre a atividade pode fazer sentido para você agora.',
+      recommendation: 'Converse com a Gláucia e leve suas dúvidas sobre custos, rotina e forma de vender. Decida depois de conhecer as condições.'
     },
     c: {
       short: 'Você tem interesse real e está em busca de orientação e de mais confiança para começar.',
-      description: 'Há interesse genuíno nas suas respostas, e você também sabe que gostaria de apoio para dar os primeiros passos. É um perfil comum: quem se identifica costuma valorizar explicações claras, acompanhamento e a possibilidade de aprender na prática.',
-      recommendation: 'Peça para a Gláucia explicar o passo a passo inicial: como é o primeiro mês, que tipo de apoio existe e quais habilidades você pode desenvolver. Comece por perguntas simples — não é preciso ter tudo resolvido antes de conversar.'
+      description: 'Há interesse genuíno nas suas respostas e vontade de ter apoio nos primeiros passos. Explicações claras e acompanhamento costumam fazer diferença para esse perfil.',
+      recommendation: 'Peça à Gláucia o passo a passo do começo: como é o primeiro mês, que apoio existe e o que você pode desenvolver.'
     },
     f: {
       short: 'Você quer conciliar outras responsabilidades com uma atividade independente.',
-      description: 'Suas respostas indicam que a sua rotina (trabalho, casa, família) precisa caber no plano. Atividades independentes permitem organizar os próprios horários, mas o resultado depende do tempo dedicado, das vendas e dos custos envolvidos.',
-      recommendation: 'Antes de qualquer decisão, desenhe o seu tempo real: quantas horas por semana são possíveis sem sacrificar o que já é prioridade. Leve esse número para a conversa e peça exemplos honestos de como outras consultoras organizam a rotina.'
+      description: 'Suas respostas indicam que trabalho, casa e família precisam caber no plano. Na atividade independente, você organiza seus horários, e o resultado depende da dedicação.',
+      recommendation: 'Veja quantas horas por semana são possíveis e leve esse número para a conversa. A Gláucia pode explicar como organizar a rotina.'
     },
     e: {
       short: 'Você está pesquisando e ainda precisa entender melhor o modelo de negócio.',
-      description: 'Você ainda está conhecendo as possibilidades — e isso é totalmente legítimo. Escolher empreender exige informação de qualidade, e o melhor primeiro passo costuma ser entender como o modelo funciona, o que exige de você e quais são os custos.',
-      recommendation: 'Use as perguntas frequentes desta página e anote o que ainda não ficou claro. Se quiser, converse com a Gláucia sem compromisso apenas para tirar dúvidas; se preferir, volte quando se sentir pronta.'
+      description: 'Você ainda está conhecendo as possibilidades, e tudo bem. Um bom primeiro passo é entender como a atividade funciona, o que exige e quanto custa.',
+      recommendation: 'Converse com a Gláucia sem compromisso para tirar dúvidas. Se preferir, volte quando se sentir pronta.'
     }
   };
 
@@ -118,27 +118,17 @@
   var GOAL = { A: 'ter uma fonte complementar de renda', B: 'construir algo meu', C: 'ter mais autonomia sobre minha rotina', D: 'desenvolver habilidades e conhecer pessoas' };
   function goalFor(a) { return a.q7 ? GOAL[a.q7] : 'conhecer melhor a oportunidade'; }
 
-  var SITUATION = { A: 'já trabalha e quer uma renda complementar', B: 'cuida da casa ou da família e quer uma atividade remunerada', C: 'busca uma nova oportunidade profissional', D: 'já empreende e quer explorar outra possibilidade' };
-  var TIME = { A: 'até 5 horas por semana', B: 'de 5 a 10 horas por semana', C: 'de 10 a 20 horas por semana', D: 'mais de 20 horas por semana' };
-  /* Ramificação: textos entre etapas mudam conforme as respostas já dadas. */
+  /* Ramificação: o texto da etapa 3 muda conforme a experiência com vendas. */
   function stageIntro(stage, a) {
-    if (stage === 2) {
-      var parts = [a.q1 && 'Você ' + SITUATION[a.q1], a.q3 && 'pode dedicar ' + TIME[a.q3]].filter(Boolean).join(' e ');
-      return ['Agora vamos ver o que pode dificultar o começo', (parts ? parts + '. ' : '') + 'Vamos olhar para o que costuma pesar na hora de começar — sem julgamento.'];
-    }
+    if (stage === 2) return ['Agora vamos ver o que pode dificultar o começo', 'Sem julgamentos, combinado?'];
     if (stage === 3) {
-      var exp = a.q2 === 'A' ? 'Quem começa do zero também tem espaço para aprender.' : a.q2 === 'B' ? 'Sua vivência informal com vendas já conta.' : 'Sua experiência com vendas é um ponto de partida importante.';
-      return ['Agora, o que você deseja construir', exp + ' Agora conte o que te move e como você se imagina mais à frente.'];
+      var exp = a.q2 === 'A' ? 'Quem começa do zero também pode aprender.' : a.q2 === 'B' ? 'Sua vivência com vendas já conta.' : 'Sua experiência com vendas é um ótimo ponto de partida.';
+      return ['Dúvidas no começo são normais', exp];
     }
-    var m = (a.q8 === 'B' || a.q5 === 'A' || a.q6 === 'C') ? 'Você valoriza orientação e acompanhamento — vale perguntar sobre isso na conversa.'
-      : (a.q8 === 'A' || a.q6 === 'D') ? 'Você quer começar aos poucos e no seu ritmo — isso também entra no seu resultado.'
-      : 'Já temos bastante sobre você para montar o seu perfil.';
-    return ['Última etapa: o seu momento', m + ' Faltam só três perguntas.'];
+    return ['Última etapa: o seu momento', 'Faltam só 3 perguntas.'];
   }
-  var AFTER_Q6 = 'Começar algo novo pode trazer dúvidas. Por isso, conhecer sua realidade é importante antes de escolher seu próximo passo.';
   function q12Lead(a) {
-    if (a.q11 === 'D') return 'Você disse que está conhecendo possibilidades — a conversa é sempre opcional e sem compromisso.';
-    if (a.q11 === 'A') return 'Você quer conhecer a oportunidade o quanto antes. Veja se quer conversar com a Gláucia.';
+    if (a.q11 === 'D') return 'A conversa é opcional e sem compromisso.';
     return '';
   }
 
@@ -150,18 +140,13 @@
   }
 
   var ENTRY = C.entryCost
-    ? 'O investimento inicial informado é: ' + C.entryCost + '. Os valores podem mudar; a Gláucia confirma a tabela vigente com você antes de qualquer decisão.'
-    : 'O valor do investimento inicial varia conforme a tabela vigente da Mary Kay. A Gláucia informa o valor atualizado e exato, por escrito, na conversa — sem compromisso.';
+    ? 'Investimento inicial: ' + C.entryCost + '. A Gláucia confirma a tabela vigente.'
+    : 'Depende da tabela vigente. A Gláucia informa o valor atualizado na conversa.';
   var FAQ = [
-    ['O que é uma Consultora de Beleza Independente?', 'É uma pessoa que atua por conta própria, revendendo produtos Mary Kay e atendendo clientes. Não é emprego: não há salário, carteira assinada ou vínculo empregatício.'],
-    ['Existe renda garantida?', 'Não. Os resultados dependem das suas vendas, do tempo que você dedica, dos custos da atividade e do seu relacionamento com clientes. Qualquer pessoa que prometa ganhos garantidos não está sendo transparente.'],
     ['Quanto custa para começar?', ENTRY],
-    ['Quais são as despesas depois de começar?', 'Costuma haver gastos com produtos para revenda e atendimento (por exemplo, estoque de pedidos, amostras e deslocamentos). Pergunte à Gláucia a lista completa e atual antes de decidir.'],
-    ['Quais são as condições para participar?', 'As condições, regras e documentos exigidos são definidos pela Mary Kay e podem mudar. A Gláucia explica o que está vigente. Este quiz não é um processo seletivo e não garante aprovação ou contratação.'],
-    ['Preciso ter experiência com vendas ou maquiagem?', 'Não é obrigatório. Experiência ajuda, mas muita gente começa aprendendo. O que importa é entender se o modelo combina com seu perfil e sua rotina.'],
-    ['Quanto tempo preciso dedicar?', 'Você define o seu ritmo, mas o resultado costuma acompanhar a dedicação. Faça as contas do seu tempo semanal antes de decidir.'],
-    ['O quiz é uma avaliação oficial da Mary Kay?', 'Não. O quiz é uma conversa orientativa criada pela Gláucia. Os perfis são categorias de apoio à reflexão — não são teste psicológico nem avaliação oficial.'],
-    ['O que acontece com os meus dados?', 'Leia a Política de Privacidade (link no rodapé): ela explica finalidade, prazo de guarda e como pedir exclusão.']
+    ['Preciso ter experiência?', 'Não é obrigatório. Muita gente começa aprendendo.'],
+    ['É um emprego?', 'Não. É uma atividade independente de revenda, sem salário nem vínculo.'],
+    ['Existe renda garantida?', 'Não. Depende das vendas, dos custos e da sua dedicação.']
   ];
 
   /* ───────────────────────── 4. ESTADO (progresso salvo no navegador) ───────────────────────── */
@@ -314,17 +299,15 @@
   function viewName() {
     return '<section class="card card--lead" aria-labelledby="h1"><span class="badge">' + icon('heart', 26) + '</span>' +
       '<h1 id="h1" class="lead-title" tabindex="-1">Como podemos te chamar? 💖</h1>' +
-      '<p class="int-text">Assim deixamos o seu resultado com a sua cara.</p>' +
       '<form class="form" id="name-form" novalidate><div class="field" id="w-name"><label for="f-name">Primeiro nome</label>' +
       '<input id="f-name" name="name" autocomplete="given-name" maxlength="40" value="' + esc(S.name) + '"><p class="err" id="e-name" role="alert" hidden></p></div>' +
       '<button type="submit" class="btn btn--primary btn--xl">Continuar ' + icon('arrow', 20) + '</button>' +
-      '<p class="support">Só o primeiro nome. Ele fica no seu aparelho. <a href="#privacidade" data-a="privacy">Privacidade</a></p></form></section>';
+      '<p class="support">Fica só no seu aparelho. <a href="#privacidade" data-a="privacy">Privacidade</a></p></form></section>';
   }
 
-  function viewInterlude(ic, title, text, extra) {
+  function viewInterlude(ic, title, text) {
     return '<section class="card card--center" aria-labelledby="h1"><span class="badge">' + icon(ic, 26) + '</span>' +
       '<h1 id="h1" class="int-title" tabindex="-1">' + esc(title) + '</h1><p class="int-text">' + esc(text) + '</p>' +
-      (extra ? '<p class="int-text int-text--extra">' + esc(extra) + '</p>' : '') +
       '<button type="button" class="btn btn--primary" data-a="next">Continuar ' + icon('arrow', 18) + '</button></section>';
   }
 
@@ -335,12 +318,26 @@
       : v.src
       ? '<video controls playsinline preload="none"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.src) + '">' + (v.captions ? '<track kind="captions" srclang="pt-BR" label="Português" src="' + esc(v.captions) + '" default>' : '') + '</video>'
       : '<div class="video__ph">' + photo(C.photos.presentation, 'Foto de ' + C.consultantName, 'portrait--sm') + '<p><strong>Um recado da Gláucia</strong><br>Vídeo de boas-vindas em breve.</p></div>';
-    return '<section class="card card--center" aria-labelledby="h1"><span class="badge">' + icon('sparkles', 26) + '</span>' +
+    var wait = ctaDelay() > 0 && !S.ctaShown;
+    return '<section class="card card--center card--ready" aria-labelledby="h1">' +
       '<h1 id="h1" class="int-title" tabindex="-1">' + esc(withName('Seu perfil está pronto!')) + '</h1>' +
-      '<p class="int-text">Agora você vai entender quais são seus pontos fortes e o que considerar antes de começar.</p>' +
-      '<div class="video" aria-label="Vídeo de boas-vindas da Gláucia (opcional)">' + media + '<p class="video__note">Vídeo opcional · você pode continuar sem assistir.</p></div>' +
+      '<div class="video" aria-label="Vídeo da Gláucia">' + media + '</div>' +
+      '<div class="ready-cta" id="ready-cta"' + (wait ? ' hidden' : '') + '>' +
       (waUrl ? '<a class="btn btn--wa btn--xl" href="' + esc(waUrl) + '" target="_blank" rel="noopener noreferrer" data-a="wa">' + icon('wa', 20) + ' QUERO CONHECER MINHA OPORTUNIDADE 💖</a>' : '') +
-      '<button type="button" class="btn ' + (waUrl ? 'btn--ghost' : 'btn--primary btn--xl') + '" data-a="finish">' + (waUrl ? 'Ver meu resultado completo' : 'VER MEU RESULTADO') + ' ' + icon('arrow', 18) + '</button></section>';
+      '<button type="button" class="btn ' + (waUrl ? 'btn--ghost' : 'btn--primary btn--xl') + '" data-a="finish">' + (waUrl ? 'Ver meu resultado completo' : 'VER MEU RESULTADO') + ' ' + icon('arrow', 18) + '</button></div></section>';
+  }
+
+  /* Botões da tela do vídeo aparecem após vsl.buttonDelaySeconds (só quando há vídeo). Depois de liberados, ficam. */
+  var ctaTimer;
+  function ctaDelay() {
+    var vsl = C.vsl || {};
+    return (vsl.playerId || (C.welcomeVideo && C.welcomeVideo.src)) ? Math.max(0, Number(vsl.buttonDelaySeconds) || 0) : 0;
+  }
+  function waitCta() {
+    ctaTimer = setTimeout(function () {
+      var el = document.getElementById('ready-cta'); if (!el) return;
+      el.hidden = false; S.ctaShown = true; save();
+    }, ctaDelay() * 1000);
   }
 
   /* Script do player VTurb: carregado uma única vez, já com o elemento na página.
@@ -382,28 +379,23 @@
 
   function viewResult() {
     var a = S.answers, sc = computeScore(a), pr = PROFILES[sc.profile], name = S.name || '';
-    var st = pickStrengths(a), ch = pickChallenge(a), goal = goalFor(a);
-    var q3 = Q[2].options.filter(function (o) { return o.letter === a.q3; })[0];
+    var st = pickStrengths(a), ch = pickChallenge(a);
     var url = whatsappUrl(name);
-    var time = q3 ? q3.text.replace(/\.$/, '').toLowerCase() : '';
+    var btn = url ? '<a class="btn btn--wa btn--xl" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-a="wa">' + icon('wa', 20) + ' QUERO CONHECER MINHA OPORTUNIDADE 💖</a>'
+      : '<button class="btn btn--wa btn--xl" type="button" disabled aria-disabled="true">' + icon('wa', 20) + ' WhatsApp em configuração</button>';
     return '<div class="result">' +
       '<section class="result__hero" aria-labelledby="h1">' + ART.lip.replace('art--lip', 'art--lip art--result') +
-      '<p class="eyebrow">' + (name ? esc(name) + ', este é o seu resultado' : 'Este é o seu resultado') + '</p>' +
-      '<h1 id="h1" class="result__title" tabindex="-1">Seu perfil é: <em>' + esc(PROFILE_NAME[sc.profile]) + '</em></h1>' +
+      '<div class="expert">' + photo(C.photos.result, 'Foto de ' + C.consultantName, 'portrait--expert') +
+      '<p><strong>' + esc(C.consultantName) + '</strong>' + esc(C.role) + '</p></div>' +
+      '<p class="eyebrow">' + (name ? esc(name) + ', seu perfil é' : 'Seu perfil é') + '</p>' +
+      '<h1 id="h1" class="result__title" tabindex="-1"><em>' + esc(PROFILE_NAME[sc.profile]) + '</em></h1>' +
       '<p class="result__desc">' + esc(pr.description) + '</p>' +
-      '<ul class="chips" aria-label="Resumo das suas respostas"><li>' + icon('flag', 14) + ' Objetivo: ' + esc(goal) + '</li>' + (time ? '<li>' + icon('clip', 14) + ' Tempo disponível: ' + esc(time) + '</li>' : '') + '</ul>' +
-      (sc.interest === 'nenhum' ? '<p class="note">Você indicou que não tem interesse neste momento — tudo bem. O contato abaixo é totalmente opcional.</p>' : '') + '</section>' +
+      (sc.interest === 'nenhum' ? '<p class="note">Sem interesse agora? Tudo bem, o contato é opcional.</p>' : '') + btn + '</section>' +
       '<section class="grid2" aria-label="Seus pontos fortes">' + st.map(function (s, i) { return '<article class="tile"><span class="tile__tag">' + icon('sparkles', 14) + ' Ponto forte ' + (i + 1) + '</span><h2>' + esc(s.t) + '</h2><p>' + esc(s.d) + '</p></article>'; }).join('') + '</section>' +
-      '<section class="tile tile--wide" aria-labelledby="r-ch"><span class="tile__tag tile__tag--alt">' + icon('flag', 14) + ' Desafio prioritário</span><h2 id="r-ch">' + esc(ch[0]) + '</h2><p>' + esc(ch[1]) + '</p></section>' +
-      '<section class="tile tile--wide tile--reco" aria-labelledby="r-reco"><span class="tile__tag">' + icon('badge', 14) + ' Recomendação prática</span><h2 id="r-reco">Seu próximo passo</h2><p>' + esc(pr.recommendation) + '</p></section>' +
-      '<section class="tile tile--wide tile--info" aria-labelledby="r-real"><h2 id="r-real">Conheça as condições reais antes de decidir</h2><p>Antes de qualquer decisão, peça informações por escrito sobre: <strong>valor do investimento inicial</strong>, custos recorrentes, regras de pedidos, como funciona a venda e quanto tempo costuma ser necessário. Não existe renda garantida — o resultado depende das suas vendas, dos custos e da sua dedicação.</p></section>' +
-      '<section class="cta" aria-labelledby="cta-t">' + photo(C.photos.result, 'Foto de ' + C.consultantName, 'portrait--sm') +
-      '<h2 id="cta-t">Quer conversar com a Gláucia?</h2><p class="cta__bio"><strong>' + esc(C.consultantName) + '</strong> · ' + esc(C.role) + '<br>' + esc(C.bio) + '</p>' +
-      (url ? '<a class="btn btn--wa btn--xl" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" data-a="wa">' + icon('wa', 20) + ' QUERO CONHECER MINHA OPORTUNIDADE 💖</a>'
-           : '<button class="btn btn--wa btn--xl" type="button" disabled aria-disabled="true">' + icon('wa', 20) + ' WhatsApp em configuração</button>') +
-      '<p class="support">A mensagem já vai pronta com o seu nome. Seu telefone e e-mail não vão no link.</p>' +
-      '<a class="btn btn--ghost" href="#faq" data-a="faq">Quero entender melhor antes de conversar.</a></section>' +
-      '<section class="faq" id="faq" aria-labelledby="faq-t"><h2 id="faq-t">Perguntas frequentes</h2><p class="faq__lead">Respostas diretas para você decidir com calma e com todas as informações.</p><div class="faq__list">' +
+      '<section class="tile tile--wide" aria-labelledby="r-ch"><span class="tile__tag tile__tag--alt">' + icon('flag', 14) + ' Seu desafio</span><h2 id="r-ch">' + esc(ch[0]) + '</h2><p>' + esc(ch[1]) + '</p></section>' +
+      '<section class="tile tile--wide tile--reco" aria-labelledby="r-reco"><h2 id="r-reco">Seu próximo passo</h2><p>' + esc(pr.recommendation) + '</p></section>' +
+      '<section class="cta" aria-labelledby="cta-t"><h2 id="cta-t">Vamos conversar?</h2>' + (C.bio ? '<p class="cta__bio">' + esc(C.bio) + '</p>' : '') + btn + (url ? '<p class="support">A mensagem já vai pronta com o seu nome.</p>' : '') + '</section>' +
+      '<section class="faq" id="faq" aria-labelledby="faq-t"><h2 id="faq-t">Dúvidas rápidas</h2><div class="faq__list">' +
       FAQ.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('') + '</div></section>' +
       '<p class="again"><button type="button" class="textbtn" data-a="restart">Refazer o teste ' + icon('arrow', 14) + '</button></p></div>';
   }
@@ -411,12 +403,13 @@
   function render() {
     var step = S.step, q = Q.filter(function (x) { return x.id === step; })[0], html;
     document.body.dataset.step = step;
+    clearTimeout(ctaTimer);
     if (q) html = viewQuestion(q);
     else if (step === 'hero') html = viewHero();
     else if (step === 'name') html = viewName();
     else if (step === 'intro2') { var i2 = stageIntro(2, S.answers); html = viewInterlude('compass', withName(i2[0]), i2[1]); }
     else if (step === 'intro4') { var i4 = stageIntro(4, S.answers); html = viewInterlude('target', withName(i4[0]), i4[1]); }
-    else if (step === 'msg6') html = viewInterlude('heart', withName('Um instante'), AFTER_Q6, stageIntro(3, S.answers)[1]);
+    else if (step === 'msg6') { var i3 = stageIntro(3, S.answers); html = viewInterlude('heart', withName(i3[0]), i3[1]); }
     else if (step === 'ready') html = viewReady();
     else if (step === 'lead') html = viewLead();
     else html = viewResult();
@@ -425,7 +418,7 @@
     if (!top.hidden) top.innerHTML = topbar(q);
     main.className = 'stage stage--' + dir + (step === 'result' ? ' stage--wide' : '');
     main.innerHTML = html;
-    if (step === 'ready') loadVsl();
+    if (step === 'ready') { loadVsl(); if (ctaDelay() > 0 && !S.ctaShown) waitCta(); }
     main.style.animation = 'none'; void main.offsetWidth; main.style.animation = '';
     window.scrollTo(0, 0);
     var h = main.querySelector('[tabindex="-1"]'); if (h) h.focus({ preventScroll: true });
@@ -560,7 +553,6 @@
     else if (a === 'consent-yes') setConsent('yes');
     else if (a === 'consent-no') setConsent('no');
     else if (a === 'cookies') { e.preventDefault(); showConsent(true); }
-    else if (a === 'faq') { e.preventDefault(); var f = $('#faq'); if (f) { f.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); var s = f.querySelector('summary'); if (s) s.focus({ preventScroll: true }); } }
     else if (a === 'wa') track('whatsapp_click', { profile: PROFILE_NAME[computeScore(S.answers).profile] });
   });
   document.addEventListener('submit', function (e) { if (e.target.id === 'lead-form') submitLead(e); else if (e.target.id === 'name-form') submitName(e); });

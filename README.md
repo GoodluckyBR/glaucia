@@ -7,7 +7,7 @@ Página estática (HTML + CSS + JS puro). Sem servidor, sem banco, sem build.
 **Cache:** a hospedagem manda o navegador guardar `.js`, `.css` e imagens por 7 dias. Ao alterar qualquer `.js` ou o `style.css`, aumente o número em `?v=` no `index.html`. Ao trocar uma foto, use um nome de arquivo novo.
 
 ## Arquivos
-- `config.js` — **único arquivo para editar**: WhatsApp, fotos, vídeo, bio, custos, e-mail de privacidade, endpoint de leads.
+- `config.js` — **único arquivo para editar**: WhatsApp, fotos, vídeo, bio, atraso dos botões (vsl.buttonDelaySeconds), custos, e-mail de privacidade, endpoint de leads.
 - `data.js` — 12 perguntas, alternativas e pesos.
 - `app.js` — pontuação, perfis, textos do resultado, FAQ, telas.
 - `style.css`, `icons.js`, `index.html`.
